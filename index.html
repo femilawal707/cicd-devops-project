@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2d">
+  <meta name="description" content="PhemmyJ student portal — register and check your academic results.">
+  <title>PhemmyJ — Student Portal</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172235;
+      --muted: #748094;
+      --navy: #101b2d;
+      --navy-soft: #1b2940;
+      --teal: #32c6ad;
+      --teal-deep: #138f7d;
+      --paper: #f5f7fa;
+      --line: #e8edf2;
+      --white: #fff;
+      --shadow: 0 12px 35px rgba(20, 35, 55, .06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 252px;
+      flex: 0 0 252px;
+      display: flex;
+      flex-direction: column;
+      padding: 27px 18px 20px;
+      color: #dce5ef;
+      background: var(--navy);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 38px; }
+    .brand-mark {
+      width: 37px;
+      height: 37px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: #0c202a;
+      background: var(--teal);
+      font-weight: 850;
+      font-size: 15px;
+      letter-spacing: -.8px;
+    }
+    .brand-name { color: white; font-size: 18px; font-weight: 750; letter-spacing: -.5px; }
+    .brand-sub { color: #8897ab; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav-label { padding: 0 12px 10px; color: #74849a; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: #aab6c6;
+      background: transparent;
+      text-align: left;
+      transition: background .2s, color .2s;
+    }
+    .nav-link:hover, .nav-link.active { color: white; background: #24334a; }
+    .nav-link.active { box-shadow: inset 3px 0 var(--teal); }
+    .nav-icon { width: 20px; color: #92a2b7; font-size: 17px; text-align: center; }
+    .nav-link.active .nav-icon { color: var(--teal); }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { margin: 0 4px 17px; padding: 15px; border: 1px solid #2a3950; border-radius: 12px; }
+    .help-card strong { display: block; margin-bottom: 4px; color: white; font-size: 13px; }
+    .help-card p { margin: 0 0 11px; color: #98a7bb; font-size: 11px; }
+    .help-card a { color: var(--teal); font-size: 11px; font-weight: 650; text-decoration: none; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 15px 7px 0; border-top: 1px solid #29374b; }
+    .avatar { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: #173c3d; background: #b6e9df; font-size: 12px; font-weight: 750; }
+    .profile strong { display: block; color: white; font-size: 12px; }
+    .profile span { color: #91a0b4; font-size: 10px; }
+
+    .main { width: min(100% - 252px, 1440px); margin: 0 auto; padding: 0 42px 48px; }
+    .topbar { height: 78px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb strong { color: var(--ink); font-weight: 650; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .term-chip { padding: 7px 11px; border: 1px solid var(--line); border-radius: 20px; color: #667286; background: white; font-size: 11px; }
+    .notification { width: 35px; height: 35px; position: relative; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: #59677a; background: white; }
+    .notification::after { position: absolute; top: 7px; right: 7px; width: 6px; height: 6px; border: 1.5px solid white; border-radius: 50%; background: #ef846f; content: ""; }
+    .mobile-brand { display: none; }
+    .content { max-width: 1150px; margin: 0 auto; }
+    .welcome { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin: 30px 0 24px; }
+    .eyebrow { margin-bottom: 5px; color: var(--teal-deep); font-size: 10px; font-weight: 750; letter-spacing: 1.6px; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--ink); font-size: clamp(26px, 3vw, 34px); letter-spacing: -1.3px; line-height: 1.2; }
+    .welcome p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .date-label { padding: 9px 13px; border: 1px solid var(--line); border-radius: 8px; color: #667286; background: white; font-size: 11px; white-space: nowrap; }
+    .hero {
+      min-height: 194px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 30px 35px;
+      border-radius: 15px;
+      color: white;
+      background: linear-gradient(110deg, #17273c, #243b50 68%, #245454);
+      box-shadow: var(--shadow);
+    }
+    .hero::after {
+      width: 260px;
+      height: 260px;
+      position: absolute;
+      top: -90px;
+      right: 9%;
+      border: 1px solid rgba(98, 224, 195, .2);
+      border-radius: 50%;
+      box-shadow: 0 0 0 27px rgba(98, 224, 195, .04), 0 0 0 55px rgba(98, 224, 195, .035);
+      content: "";
+    }
+    .hero-copy { max-width: 490px; position: relative; z-index: 1; }
+    .hero-kicker { color: #82ddcc; font-size: 10px; font-weight: 750; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hero h2 { margin: 8px 0 7px; color: white; font-size: clamp(21px, 2.5vw, 27px); letter-spacing: -.6px; }
+    .hero p { margin: 0; color: #c0cbd6; font-size: 12px; }
+    .hero-actions { display: flex; gap: 10px; margin-top: 18px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 15px;
+      border: 0;
+      border-radius: 7px;
+      color: #11332f;
+      background: var(--teal);
+      font-size: 11px;
+      font-weight: 750;
+      text-decoration: none;
+      transition: transform .18s, filter .18s;
+    }
+    .button:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .button.secondary { border: 1px solid #647386; color: white; background: transparent; }
+    .button:focus-visible, .nav-link:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(50, 198, 173, .45); outline-offset: 2px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 28px 0 13px; }
+    .section-heading h2 { margin: 0; font-size: 15px; letter-spacing: -.2px; }
+    .section-heading a { color: var(--teal-deep); font-size: 11px; font-weight: 700; text-decoration: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stat-card, .panel, .activity-card { border: 1px solid var(--line); border-radius: 11px; background: white; box-shadow: 0 3px 12px rgba(20, 35, 55, .025); }
+    .stat-card { min-height: 113px; padding: 16px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .stat-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; color: #178e7c; background: #e3f7f2; font-size: 14px; }
+    .stat-card strong { display: block; margin-top: 7px; font-size: 22px; letter-spacing: -.6px; }
+    .stat-foot { color: #8390a0; font-size: 10px; }
+    .lower-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 15px; margin-top: 19px; }
+    .panel, .activity-card { padding: 19px; }
+    .panel h2, .activity-card h2 { margin: 0; font-size: 14px; }
+    .panel-subtitle { margin: 4px 0 15px; color: var(--muted); font-size: 11px; }
+    .course-list { display: grid; }
+    .course { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-top: 1px solid #f0f2f5; }
+    .course-code { width: 42px; height: 38px; display: grid; place-items: center; border-radius: 8px; color: #168d7d; background: #e7f7f3; font-size: 10px; font-weight: 750; }
+    .course:nth-child(2) .course-code { color: #8268bb; background: #f0ebfb; }
+    .course:nth-child(3) .course-code { color: #c17a3f; background: #fbf0e5; }
+    .course-info { min-width: 0; flex: 1; }
+    .course-info strong { display: block; overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+    .course-info span { color: var(--muted); font-size: 10px; }
+    .course-units { color: #637084; font-size: 10px; white-space: nowrap; }
+    .activity-item { display: flex; gap: 11px; padding: 15px 0; border-top: 1px solid #f0f2f5; }
+    .activity-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 4px #e6f8f4; }
+    .activity-item strong { display: block; font-size: 11px; }
+    .activity-item span { color: var(--muted); font-size: 10px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .page-intro { margin: 29px 0 20px; }
+    .page-intro p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+    .form-card { max-width: 760px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: white; box-shadow: var(--shadow); }
+    .form-card h2 { margin: 0 0 5px; font-size: 16px; }
+    .form-card > p { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #4f5c6e; font-size: 11px; font-weight: 700; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 0 11px;
+      border: 1px solid #dfe5ec;
+      border-radius: 7px;
+      color: var(--ink);
+      background: white;
+      font-size: 12px;
+    }
+    .field input::placeholder { color: #a0aab7; }
+    .form-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 19px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .form-note { max-width: 360px; color: var(--muted); font-size: 10px; }
+    .form-message { display: none; margin-top: 15px; padding: 11px 13px; border-radius: 7px; color: #146b5d; background: #e7f8f3; font-size: 12px; }
+    .form-message.show { display: block; }
+    .lookup-card { max-width: 680px; }
+    .demo-note { margin: 0 0 16px; padding: 11px 13px; border-radius: 7px; color: #66572c; background: #fff8df; font-size: 11px; }
+    .result-card { max-width: 760px; display: none; margin-top: 18px; padding: 23px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+    .result-card.show { display: block; }
+    .result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+    .result-head h2 { margin: 0; font-size: 15px; }
+    .result-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .gpa-pill { padding: 7px 10px; border-radius: 7px; color: #127968; background: #e4f7f2; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .result-table { width: 100%; margin-top: 14px; border-collapse: collapse; text-align: left; }
+    .result-table th { padding: 9px 7px; color: #8a95a4; font-size: 9px; letter-spacing: .7px; text-transform: uppercase; }
+    .result-table td { padding: 11px 7px; border-top: 1px solid #f0f2f5; font-size: 11px; }
+    .grade { color: #15806f; font-weight: 750; }
+    .error-message { display: none; margin-top: 12px; color: #a44040; font-size: 11px; }
+    .error-message.show { display: block; }
+    .footer-note { margin-top: 26px; color: #9aa4b1; font-size: 10px; text-align: center; }
+    @media (min-width: 1500px) { .main { width: min(100% - 252px, 1540px); } }
+    @media (max-width: 960px) {
+      .sidebar { width: 215px; flex-basis: 215px; }
+      .main { width: calc(100% - 215px); padding: 0 25px 35px; }
+      .lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .app { display: block; }
+      .sidebar { width: 100%; height: auto; display: block; padding: 11px 14px; }
+      .brand { padding: 0 2px 10px; }
+      .brand-mark { width: 32px; height: 32px; border-radius: 10px; }
+      .brand-name { font-size: 16px; }
+      .brand-sub, .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { display: flex; gap: 5px; overflow-x: auto; padding: 3px 0 1px; }
+      .nav-link { width: auto; flex: 0 0 auto; gap: 7px; padding: 8px 10px; font-size: 11px; }
+      .nav-link.active { box-shadow: inset 0 -2px var(--teal); }
+      .nav-icon { width: auto; font-size: 14px; }
+      .main { width: 100%; padding: 0 16px 30px; }
+      .topbar { height: 54px; }
+      .term-chip { font-size: 10px; }
+      .topbar-right { gap: 8px; }
+      .welcome { align-items: flex-start; margin: 23px 0 17px; }
+      .welcome p { max-width: 270px; font-size: 12px; }
+      .date-label { display: none; }
+      .hero { min-height: 184px; padding: 24px 21px; }
+      .hero::after { right: -125px; opacity: .7; }
+      .stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .stat-card { min-height: 101px; padding: 13px; }
+      .stat-card:last-child { grid-column: 1 / -1; }
+      .form-card { padding: 18px; }
+      .form-grid { grid-template-columns: 1fr; gap: 12px; }
+      .field.full { grid-column: auto; }
+      .form-footer { align-items: flex-start; flex-direction: column; }
+      .form-footer .button { width: 100%; }
+      .result-card { padding: 16px; overflow-x: auto; }
+      .result-table { min-width: 420px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">PJ</div>
+        <div><div class="brand-name">PhemmyJ</div><div class="brand-sub">Student portal</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav-list" aria-label="Portal sections">
+        <button class="nav-link active" type="button" data-view="overview"><span class="nav-icon" aria-hidden="true">⌂</span>Overview</button>
+        <button class="nav-link" type="button" data-view="register"><span class="nav-icon" aria-hidden="true">＋</span>Course registration</button>
+        <button class="nav-link" type="button" data-view="results"><span class="nav-icon" aria-hidden="true">▤</span>Check results</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card">
+          <strong>Need a hand?</strong>
+          <p>Our student support team is here to help.</p>
+          <a href="mailto:support@phemmyj.edu">Contact support ↗</a>
+        </div>
+        <div class="profile">
+          <div class="avatar" aria-hidden="true">AO</div>
+          <div><strong>Alex Okafor</strong><span>Student account</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="breadcrumb"><span class="mobile-brand">PhemmyJ &nbsp;·&nbsp; </span>Student portal &nbsp;/&nbsp; <strong id="breadcrumb-current">Overview</strong></div>
+        <div class="topbar-right">
+          <span class="term-chip">2025 / 2026 &nbsp;·&nbsp; Semester 1</span>
+          <button class="notification" type="button" aria-label="Notifications">♧</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="overview" aria-labelledby="welcome-title">
+          <div class="welcome">
+            <div>
+              <div class="eyebrow">Student dashboard</div>
+              <h1 id="welcome-title">Welcome back, Alex <span aria-hidden="true">✦</span></h1>
+              <p>Here’s what’s happening with your studies this semester.</p>
+            </div>
+            <div class="date-label" id="today-date"></div>
+          </div>
+          <section class="hero" aria-label="Semester welcome">
+            <div class="hero-copy">
+              <div class="hero-kicker">Your next chapter starts here</div>
+              <h2>Make this semester count.</h2>
+              <p>Stay on top of your courses, registration and academic progress — all in one place.</p>
+              <div class="hero-actions">
+                <button class="button" type="button" data-go="register">Register courses&nbsp; →</button>
+                <button class="button secondary" type="button" data-go="results">View results</button>
+              </div>
+            </div>
+          </section>
+          <div class="section-heading"><h2>Your semester at a glance</h2><a href="#" data-go="register">Manage courses&nbsp; →</a></div>
+          <div class="stats">
+            <article class="stat-card">
+              <div class="stat-top"><span>Registered courses</span><span class="stat-icon" aria-hidden="true">▤</span></div>
+              <strong>6</strong><span class="stat-foot">Across your programme</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Total credit units</span><span class="stat-icon" aria-hidden="true">◈</span></div>
+              <strong>18</strong><span class="stat-foot">For Semester 1</span>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span>Latest semester GPA</span><span class="stat-icon" aria-hidden="true">↗</span></div>
+              <strong>3.82<span style="font-size:13px;color:#7a8796"> / 5.00</span></strong><span class="stat-foot">Great work — keep it up</span>
+            </article>
+          </div>
+          <div class="lower-grid">
+            <section class="panel">
+              <h2>Your registered courses</h2>
+              <p class="panel-subtitle">A quick look at your current semester</p>
+              <div class="course-list">
+                <div class="course"><span class="course-code">CSC</span><div class="course-info"><strong>Introduction to Programming</strong><span>CSC 201 · Core</span></div><span class="course-units">3 units</span></div>
+                <div class="course"><span class="course-code">MAT</span><div class="course-info"><strong>Linear Algebra</strong><span>MAT 203 · Core</span></div><span class="course-units">3 units</span></div>
+                <div class="course"><span class="course-code">GST</span><div class="course-info"><strong>Communication in English</strong><span>GST 201 · Required</span></div><span class="course-units">2 units</span></div>
+              </div>
+            </section>
+            <section class="activity-card">
+              <h2>Coming up</h2>
+              <p class="panel-subtitle">Important dates to remember</p>
+              <div class="activity-item"><span class="activity-dot" aria-hidden="true"></span><div><strong>Course registration closes</strong><span>Friday, 30 January 2026</span></div></div>
+              <div class="activity-item"><span class="activity-dot" aria-hidden="true" style="background:#e5a84c;box-shadow:0 0 0 4px #fbf2e3"></span><div><strong>Semester lectures begin</strong><span>Monday, 2 February 2026</span></div></div>
+            </section>
+          </div>
+          <p class="footer-note">PhemmyJ Student Portal &nbsp;·&nbsp; Your academic journey, made simpler.</p>
+        </section>
+
+        <section class="view" id="register" aria-labelledby="register-title">
+          <div class="page-intro">
+            <div class="eyebrow">Academic services</div>
+            <h1 id="register-title">Course registration</h1>
+            <p>Submit your details to register for the current semester.</p>
+          </div>
+          <form class="form-card" id="registration-form">
+            <h2>Student information</h2>
+            <p>Enter your details and programme to start your registration.</p>
+            <div class="form-grid">
+              <div class="field"><label for="student-name">Full name</label><input id="student-name" name="name" autocomplete="name" placeholder="e.g. Alex Okafor" required></div>
+              <div class="field"><label for="student-id">Student ID</label><input id="student-id" name="studentId" placeholder="e.g. PJ/2024/00123" required></div>
+              <div class="field"><label for="student-email">Email address</label><input id="student-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+              <div class="field"><label for="student-level">Study level</label><select id="student-level" name="level" required><option value="">Select your level</option><option>100 Level</option><option>200 Level</option><option>300 Level</option><option>400 Level</option><option>500 Level</option><option>Postgraduate</option></select></div>
+              <div class="field full"><label for="student-programme">Programme of study</label><input id="student-programme" name="programme" placeholder="e.g. Computer Science" required></div>
+            </div>
+            <div class="form-footer">
+              <span class="form-note">Your registration request will be saved in this browser for this demo. Connect a university backend before using real student records.</span>
+              <button class="button" type="submit">Submit registration&nbsp; →</button>
+            </div>
+            <div class="form-message" id="registration-message" role="status" aria-live="polite"></div>
+          </form>
+          <p class="footer-note">PhemmyJ Student Portal &nbsp;·&nbsp; Your academic journey, made simpler.</p>
+        </section>
+
+        <section class="view" id="results" aria-labelledby="results-title">
+          <div class="page-intro">
+            <div class="eyebrow">Academic services</div>
+            <h1 id="results-title">Check your results</h1>
+            <p>Look up your semester results using your student ID.</p>
+          </div>
+          <form class="form-card lookup-card" id="results-form">
+            <h2>Results lookup</h2>
+            <p>Choose an academic session and enter your student ID.</p>
+            <div class="demo-note">Demo portal: use student ID <strong>PJ/2024/00123</strong> to preview sample results. No real student records are connected.</div>
+            <div class="form-grid">
+              <div class="field"><label for="lookup-id">Student ID</label><input id="lookup-id" name="studentId" placeholder="e.g. PJ/2024/00123" required></div>
+              <div class="field"><label for="lookup-session">Academic session</label><select id="lookup-session" name="session" required><option value="2024/2025">2024 / 2025</option><option value="2023/2024">2023 / 2024</option></select></div>
+            </div>
+            <div class="form-footer">
+              <span class="form-note">Results are shown for demonstration purposes only.</span>
+              <button class="button" type="submit">Check results&nbsp; →</button>
+            </div>
+            <div class="error-message" id="results-error" role="alert"></div>
+          </form>
+          <section class="result-card" id="result-card" aria-live="polite" aria-label="Semester results">
+            <div class="result-head">
+              <div><h2>Alex Okafor</h2><p>PJ/2024/00123 &nbsp;·&nbsp; Computer Science &nbsp;·&nbsp; 200 Level</p><p id="result-session">2024 / 2025 · First Semester</p></div>
+              <span class="gpa-pill">GPA &nbsp; 3.82 / 5.00</span>
+            </div>
+            <table class="result-table">
+              <thead><tr><th>Course</th><th>Course title</th><th>Units</th><th>Grade</th></tr></thead>
+              <tbody>
+                <tr><td>CSC 201</td><td>Introduction to Programming</td><td>3</td><td class="grade">A</td></tr>
+                <tr><td>MAT 203</td><td>Linear Algebra</td><td>3</td><td class="grade">B</td></tr>
+                <tr><td>GST 201</td><td>Communication in English</td><td>2</td><td class="grade">A</td></tr>
+                <tr><td>CSC 205</td><td>Computer Organization</td><td>3</td><td class="grade">B</td></tr>
+                <tr><td>STA 201</td><td>Statistics for Computing</td><td>3</td><td class="grade">A</td></tr>
+              </tbody>
+            </table>
+          </section>
+          <p class="footer-note">PhemmyJ Student Portal &nbsp;·&nbsp; Your academic journey, made simpler.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    (function () {
+      var navLinks = document.querySelectorAll(".nav-link");
+      var views = document.querySelectorAll(".view");
+      var breadcrumb = document.getElementById("breadcrumb-current");
+      var names = { overview: "Overview", register: "Course registration", results: "Check results" };
+
+      function showView(name) {
+        views.forEach(function (view) { view.classList.toggle("active", view.id === name); });
+        navLinks.forEach(function (link) {
+          var active = link.getAttribute("data-view") === name;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        breadcrumb.textContent = names[name];
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      navLinks.forEach(function (link) {
+        link.addEventListener("click", function () { showView(link.getAttribute("data-view")); });
+      });
+      document.querySelectorAll("[data-go]").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          showView(link.getAttribute("data-go"));
+        });
+      });
+
+      var dateNode = document.getElementById("today-date");
+      dateNode.textContent = new Intl.DateTimeFormat("en", {
+        weekday: "short", month: "short", day: "numeric", year: "numeric"
+      }).format(new Date());
+
+      document.getElementById("registration-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        var data = new FormData(event.currentTarget);
+        var record = {
+          name: data.get("name").trim(),
+          studentId: data.get("studentId").trim(),
+          email: data.get("email").trim(),
+          level: data.get("level"),
+          programme: data.get("programme").trim(),
+          submittedAt: new Date().toISOString()
+        };
+        var registrations;
+        try {
+          registrations = JSON.parse(localStorage.getItem("phemmyj-registrations") || "[]");
+          if (!Array.isArray(registrations)) registrations = [];
+          registrations.push(record);
+          localStorage.setItem("phemmyj-registrations", JSON.stringify(registrations));
+        } catch (error) {
+          document.getElementById("registration-message").textContent =
+            "We couldn’t save your registration in this browser. Please check your browser storage settings and try again.";
+          document.getElementById("registration-message").classList.add("show");
+          return;
+        }
+        var message = document.getElementById("registration-message");
+        message.textContent = "Registration request saved for " + record.name + " (" + record.studentId + "). This demo stores information only in this browser.";
+        message.classList.add("show");
+        event.currentTarget.reset();
+      });
+
+      document.getElementById("results-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        var studentId = document.getElementById("lookup-id").value.trim().toUpperCase();
+        var session = document.getElementById("lookup-session").value;
+        var card = document.getElementById("result-card");
+        var error = document.getElementById("results-error");
+        if (studentId === "PJ/2024/00123") {
+          error.classList.remove("show");
+          document.getElementById("result-session").textContent = session.replace("/", " / ") + " · First Semester";
+          card.classList.add("show");
+        } else {
+          card.classList.remove("show");
+          error.textContent = "No demo results found for that student ID. Check the ID and try again.";
+          error.classList.add("show");
+        }
+      });
+    }());
+  </script>
+</body>
+</html>
